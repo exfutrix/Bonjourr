@@ -4,6 +4,33 @@
   </a>
 </h1>
 
+> **This is a modified version of [Bonjourr](https://github.com/victrme/Bonjourr)**, changed in December 2026. It is not made or supported by the Bonjourr team, and stays under the same [GPL-3.0 license](LICENSE.md).
+>
+> Third-party parts added here: [raindrop-fx](https://github.com/SardineFish/raindrop-fx) (MIT, [license](src/scripts/addons/vendor/raindrop-fx/LICENSE)) and ambient sounds from [moodist](https://github.com/remvze/moodist) ([notice](src/assets/sounds/NOTICE.txt)).
+>
+> Changes in this version:
+>
+> - Group switching that does not squeeze the clock, weather, or group bar, including collapsing a group by clicking it again
+> - A sliding capsule on the selected group
+> - A centered Spotlight-style search overlay
+> - Floating frosted-glass notes
+> - A fullscreen Pomodoro timer whose controls hide when idle
+> - Corner controls with a light glass motion, adapting to light and dark themes
+> - A 7-track field-recording mixer
+> - A WebGL2 refraction rain window, with a 2D rain fallback when the wallpaper cannot be refracted
+> - Weather-driven wallpaper for clear day, clear night, overcast, and rain
+>
+> Known limits:
+>
+> 1. While **Follow weather** is on, a wallpaper chosen by hand is saved and appears only after follow is turned off.
+> 2. If the weather widget is hidden, the wallpaper keeps the last weather state that was fetched.
+>
+> Install the Chrome build from the Release attachment:
+>
+> 1. Download the Chrome `.zip` from the Release and unzip it.
+> 2. Open `chrome://extensions` and turn on **Developer mode**.
+> 3. Click **Load unpacked** and select the unzipped folder that contains `manifest.json`.
+
 Bonjourr is a home page for your Internet browser inspired by the looks of iOS.<br>
 While it aims to look and feel minimal, it still brings you lots of options to customise it to your liking. Here's some features:
 

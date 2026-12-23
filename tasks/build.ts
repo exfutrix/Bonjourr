@@ -167,6 +167,16 @@ function scripts(platform: Platform, env: Env): void {
                 ENV: `"${env.toUpperCase()}"`,
             },
         })
+
+        buildSync({
+            entryPoints: ['src/scripts/addons/raindrop-fx-entry.ts'],
+            outfile: `release/${platform}/src/scripts/raindrop-fx.js`,
+            format: 'iife',
+            target: 'esnext',
+            bundle: true,
+            minify: false,
+            sourcemap: env === 'dev',
+        })
     } catch (err) {
         if (env === 'prod') {
             throw err

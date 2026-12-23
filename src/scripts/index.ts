@@ -30,6 +30,11 @@ import { filterData } from './compatibility/apply.ts'
 import { storage } from './storage.ts'
 
 import { BROWSER, CURRENT_VERSION, LOCAL_DEFAULT, PLATFORM, SYNC_DEFAULT, SYSTEM_OS } from './defaults.ts'
+import './addons/group-switch.ts'
+import './addons/widgets-overlay.ts'
+import './addons/soundscape.ts'
+import './addons/corner-controls.ts'
+import './addons/pomodoro-focus.ts'
 
 try {
     startup()

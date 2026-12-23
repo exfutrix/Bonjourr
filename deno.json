@@ -32,6 +32,7 @@
     "nodeModulesDir": "auto",
     "lint": {
         "include": ["src", "tasks", "tests", "_locales"],
+        "exclude": ["**/addons/vendor/**"],
         "rules": {
             "tags": ["recommended"],
             "include": [
@@ -55,7 +56,7 @@
         "semiColons": false,
         "singleQuote": true,
         "include": ["src", "tasks", "tests", "_locales"],
-        "exclude": ["**/overview.md"]
+        "exclude": ["**/overview.md", "**/addons/vendor/**"]
     },
     "compilerOptions": {
         "strict": true,

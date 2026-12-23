@@ -1,0 +1,8 @@
+raindrop-fx 1.0.8
+https://github.com/SardineFish/raindrop-fx
+
+Copyright (c) 2021 SardineFish
+Licensed under the MIT License. See LICENSE in this folder.
+
+The bundled renderer also includes third-party notices shipped with raindrop-fx,
+including Apache-2.0 helper code from Microsoft.

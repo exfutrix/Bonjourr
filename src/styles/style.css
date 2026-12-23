@@ -50,5 +50,12 @@
 @import './features/csseditor.css';
 @import './features/supporters.css';
 
+/* Custom addons: after features, before responsive so original breakpoints still win */
+@import './addons/group-switch.css';
+@import './addons/widgets-overlay.css';
+@import './addons/corner-controls.css';
+@import './addons/pomodoro-focus.css';
+@import './addons/soundscape.css';
+
 /* <!> Responsive must be imported last */
 @import './_responsive.css';

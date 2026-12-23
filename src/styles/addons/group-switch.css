@@ -1,0 +1,98 @@
+/* Addon: stable group slot, instant switch, sliding capsule, collapse */
+
+/* Keep shortcut titles inside their column so neighboring labels do not collide. */
+#linkblocks.titles.medium,
+#linkblocks.titles.large {
+    --column-gap: 0.72em;
+}
+
+#linkblocks.titles:not(.small) .link a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+#linkblocks.titles:not(.small) .link .link-elem-title {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 0.22em;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+#linkblocks.with-groups .link-group:not(.pinned) {
+    min-height: var(--addon-group-slot-height, auto);
+    justify-content: flex-start;
+}
+
+#linkblocks.with-groups #link-mini {
+    flex-shrink: 0;
+}
+
+#linkblocks.addon-groups-collapsed .link-group:not(.pinned) > .link-list,
+#linkblocks.addon-groups-collapsed .link-group:not(.pinned) > .link-title {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#link-mini > div {
+    position: relative;
+}
+
+#link-mini .addon-group-capsule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    box-sizing: border-box;
+    border: 1px solid #fff1;
+    border-radius: 8px;
+    background-color: #fff2;
+    backdrop-filter: blur(2em);
+    -webkit-backdrop-filter: blur(2em);
+    pointer-events: none;
+    opacity: 0;
+}
+
+#link-mini .addon-group-capsule.is-ready {
+    opacity: 1;
+}
+
+#link-mini .link-title {
+    position: relative;
+    z-index: 1;
+}
+
+#link-mini .link-title.selected-group {
+    cursor: pointer;
+    border-color: transparent;
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #linkblocks.with-groups .link-group:not(.pinned) > .link-list {
+        transition:
+            opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+        transform: translateY(0);
+    }
+
+    #linkblocks.addon-group-enter .link-group:not(.pinned) > .link-list {
+        opacity: 0;
+        transform: translateY(6px);
+        transition: none;
+    }
+
+    #link-mini .addon-group-capsule.is-ready {
+        transition:
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}

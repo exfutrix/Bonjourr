@@ -3,7 +3,7 @@ import { opacityFromHex, stringMaxSize } from '../shared/generic.ts'
 import { hexColorFromSplitRange } from '../shared/dom.ts'
 import { getLang, tradThis } from '../utils/translations.ts'
 import { eventDebounce } from '../utils/debounce.ts'
-import { apiWebSocket } from '../shared/api.ts'
+import { apiFetch, apiWebSocket } from '../shared/api.ts'
 import { storage } from '../storage.ts'
 import { parse } from '../utils/parse.ts'
 
@@ -34,6 +34,8 @@ type UndefinedElement = Element | undefined | null
 const customEngineForm = networkForm('f_sbrequest')
 
 let socket: WebSocket | undefined
+let connectingSuggestions = false
+let suggestionRequest = 0
 const domainPattern = /^(?!.*\s)(?:https?:\/\/)?([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z0-9-]{2,})/i
 const engineDetails: Record<SearchEngines, { name: string; url: string }> = {
     default: { name: 'Google', url: '' },
@@ -99,6 +101,7 @@ export function searchbar(init?: Searchbar, update?: SearchbarUpdate): void {
         domsearchbar?.addEventListener('focus', () => {
             document.dispatchEvent(new Event('close-edit'))
             domsearchbar.focus()
+            ensureSuggestions()
         })
 
         document.addEventListener('keydown', searchbarShortcut)
@@ -376,26 +379,125 @@ function initSuggestions(): void {
         lastSelected?.setAttribute('aria-selected', 'true')
     }
 
-    async function createSuggestionSocket(): Promise<void> {
-        socket = await apiWebSocket('suggestions')
-
-        socket?.addEventListener('message', (event: MessageEvent) => {
-            const data = parse<Suggestions | { error: string }>(event.data)
-
-            if (Array.isArray(data)) {
-                suggestions(data as Suggestions)
-            } else if (data?.error) {
-                createSuggestionSocket()
-            }
-        })
-    }
-
     domcontainer?.addEventListener('keydown', navigateSuggestions)
     domsearchbar?.addEventListener('focus', toggleSuggestions)
     domsearchbar?.addEventListener('blur', toggleSuggestions)
     emptyButton?.addEventListener('click', hideResultsAndSuggestions)
 
-    createSuggestionSocket()
+    void createSuggestionSocket()
+}
+
+async function createSuggestionSocket(): Promise<void> {
+    if (connectingSuggestions || socket?.readyState === WebSocket.OPEN) {
+        return
+    }
+
+    connectingSuggestions = true
+
+    try {
+        const opened = await apiWebSocket('suggestions')
+        socket = opened
+
+        if (!opened) {
+            return
+        }
+
+        opened.addEventListener('message', (event: MessageEvent) => {
+            const data = parse<Suggestions | { error: string }>(event.data)
+
+            if (Array.isArray(data)) {
+                if (!domsearchbar?.value) {
+                    return
+                }
+
+                if (data.length === 0) {
+                    void loadSuggestionFallback(domsearchbar.value)
+                    return
+                }
+
+                suggestionRequest++
+                suggestions(data as Suggestions)
+            } else if (data?.error) {
+                // Reconnecting right away could loop, the next keystroke opens a new socket
+                opened.close()
+                void loadSuggestionFallback(domsearchbar?.value ?? '')
+            }
+        })
+
+        opened.addEventListener('close', () => {
+            if (socket === opened) {
+                socket = undefined
+            }
+        })
+
+        sendSuggestionQuery()
+    } finally {
+        connectingSuggestions = false
+    }
+}
+
+function ensureSuggestions(): void {
+    if (domcontainer?.dataset.suggestions !== 'true') {
+        return
+    }
+
+    if (domsuggestions?.childElementCount === 0) {
+        initSuggestions()
+        return
+    }
+
+    if (socket?.readyState !== WebSocket.OPEN) {
+        void createSuggestionSocket()
+    }
+}
+
+function suggestionEngine(): string {
+    return (domcontainer?.dataset.engine ?? 'ddg').replace('custom', 'ddg').replace('default', 'google')
+}
+
+function sendSuggestionQuery(): void {
+    const value = domsearchbar?.value ?? ''
+    const hasProtocol = value.startsWith('http://') || value.startsWith('https://')
+    const withProtocol = hasProtocol ? value : `https://${value}`
+    const startsTypingProtocol = 'https://'.startsWith(value) || 'http://'.startsWith(value)
+
+    if (!value || startsTypingProtocol || isValidUrl(withProtocol)) {
+        return
+    }
+
+    if (domcontainer?.dataset.suggestions !== 'true') {
+        return
+    }
+
+    if (socket?.readyState !== WebSocket.OPEN) {
+        void loadSuggestionFallback(value)
+        return
+    }
+
+    const query = encodeURIComponent(value)
+    socket.send(JSON.stringify({ q: query, with: suggestionEngine(), lang: getLang() }))
+}
+
+async function loadSuggestionFallback(value: string): Promise<void> {
+    if (!value || domcontainer?.dataset.suggestions !== 'true') {
+        return
+    }
+
+    const request = ++suggestionRequest
+    const query = encodeURIComponent(value)
+    const lang = encodeURIComponent(getLang())
+    const engine = suggestionEngine()
+    const response = await apiFetch(`/suggestions?q=${query}&with=${engine}&lang=${lang}`)
+
+    if (!response?.ok || request !== suggestionRequest || domsearchbar?.value !== value) {
+        return
+    }
+
+    const data = parse<Suggestions>(await response.text().catch(() => ''))
+
+    if (Array.isArray(data) && domsearchbar?.value === value) {
+        suggestions(data)
+    }
 }
 
 function hideResultsAndSuggestions(): void {
@@ -499,16 +601,8 @@ function handleUserInput(e: Event): void {
         return
     }
 
-    if (domcontainer?.dataset.suggestions === 'true' && domsuggestions?.childElementCount === 0) {
-        initSuggestions()
-    }
-
-    // request suggestions
-    if (domcontainer?.dataset.suggestions === 'true' && socket && socket.readyState === socket.OPEN) {
-        const engine = (domcontainer?.dataset.engine ?? 'ddg').replace('custom', 'ddg').replace('default', 'google')
-        const query = encodeURIComponent(value ?? '')
-        socket.send(JSON.stringify({ q: query, with: engine, lang: getLang() }))
-    }
+    ensureSuggestions()
+    sendSuggestionQuery()
 }
 
 function toggleInputButton(enabled: boolean): void {

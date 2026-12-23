@@ -1,0 +1,214 @@
+/* Addon: ambient mixer panel and rain canvas */
+
+#addon-rain-canvas,
+#addon-rain-window {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+}
+
+#addon-rain-canvas.is-visible,
+#addon-rain-window.is-visible {
+    opacity: 1;
+}
+
+body.addon-rain-window #background-media,
+body.addon-rain-window #background-color {
+    opacity: 0;
+}
+
+html.addon-weather-boot #background-wrapper {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: none !important;
+}
+
+#addon-widget-dock #addon-soundscape-toggle.is-playing {
+    opacity: 0.78;
+    background: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.18);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+#addon-soundscape-panel {
+    position: fixed;
+    z-index: 12;
+    box-sizing: border-box;
+    width: min(22.5em, calc(100vw - 1.5em));
+    max-height: min(36em, calc(100dvh - 1.5em));
+    overflow: auto;
+    padding: 0.85em 0.9em 0.95em;
+    border-radius: 18px;
+    color: rgb(var(--font-color));
+    background: rgb(18 18 22 / 0.42);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.28),
+        0 16px 40px rgb(0 0 0 / 0.22);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+#addon-soundscape-panel[hidden] {
+    display: none;
+}
+
+#addon-soundscape-panel header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+    margin-bottom: 0.7em;
+}
+
+#addon-soundscape-panel header strong {
+    font-size: 0.95em;
+    font-weight: 600;
+}
+
+.addon-soundscape-actions {
+    display: flex;
+    gap: 0.4em;
+}
+
+.addon-soundscape-actions button {
+    height: 1.9em;
+    padding: 0 0.7em;
+    border-radius: 999px;
+    color: inherit;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    cursor: pointer;
+}
+
+.addon-soundscape-actions button:hover {
+    background: rgb(255 255 255 / 0.18);
+}
+
+.addon-soundscape-actions button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.addon-rain-block {
+    margin: 0 0 0.7em;
+}
+
+.addon-rain-mode {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.18em;
+    padding: 0.18em;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.addon-rain-capsule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.2);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.addon-rain-capsule.is-ready {
+    opacity: 1;
+}
+
+.addon-rain-mode button,
+.addon-rain-density button {
+    position: relative;
+    z-index: 1;
+    height: 1.9em;
+    padding: 0 0.45em;
+    border: 0;
+    border-radius: 999px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+}
+
+.addon-rain-density {
+    display: flex;
+    gap: 0.4em;
+    margin-top: 0.45em;
+}
+
+.addon-rain-density[hidden] {
+    display: none;
+}
+
+.addon-rain-density button {
+    flex: 1;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.08);
+}
+
+.addon-rain-density button.is-on,
+.addon-rain-density button:hover {
+    background: rgb(255 255 255 / 0.18);
+}
+
+.addon-rain-status {
+    margin: 0.45em 0 0;
+    font-size: 0.78em;
+    opacity: 0.72;
+}
+
+.addon-rain-status[hidden] {
+    display: none;
+}
+
+.addon-soundscape-row {
+    display: grid;
+    grid-template-columns: 4.6em 1fr 2.4em;
+    align-items: center;
+    gap: 0.45em;
+    margin: 0.38em 0;
+    font-size: 0.86em;
+}
+
+.addon-soundscape-row em {
+    font-style: normal;
+    text-align: right;
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+}
+
+.addon-soundscape-row input[type='range'] {
+    width: 100%;
+    accent-color: rgb(255 255 255 / 0.86);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #addon-rain-canvas,
+    #addon-rain-window,
+    #addon-soundscape-toggle,
+    #addon-soundscape-panel,
+    .addon-rain-capsule {
+        transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .addon-rain-capsule.is-ready {
+        transition:
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+html[data-theme='light'] #addon-soundscape-panel {
+    color: #222;
+    background: rgb(255 255 255 / 0.62);
+    border-color: rgb(255 255 255 / 0.78);
+}
